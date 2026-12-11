@@ -9,7 +9,7 @@ type LoginModalProps = {
 function LoginModal({ opened, onClose }: LoginModalProps) {
 	return (
 		<Modal opened={opened} onClose={onClose} title="Log in">
-			<LoginForm onClose={onClose} />
+			<LoginForm onSuccess={onClose} onCancel={onClose} />
 		</Modal>
 	);
 }

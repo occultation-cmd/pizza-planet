@@ -21,9 +21,13 @@ import DesktopOrderStepper from "../components/DesktopOrderStepper";
 import MobileOrderAccordion from "../components/MobileOrderAccordion";
 import PizzaCard from "../components/PizzaCard";
 import { CRUSTS, PIZZAS, SIZES, TABLES } from "../data";
-import { crustName, pizzaName, sizeName } from "../menu";
-import { missingSelections, nextStepIndex, toNewOrder } from "../orderDraft";
 import type { OrderStep, PizzaCrust, PizzaSize, PizzaToppings } from "../types";
+import { crustName, pizzaName, sizeName } from "../utils/menu";
+import {
+	missingSelections,
+	nextStepIndex,
+	toNewOrder,
+} from "../utils/orderDraft";
 
 function NewOrderPage() {
 	const [table, setTable] = useState<number>();
@@ -48,9 +52,6 @@ function NewOrderPage() {
 		// Step 4 is the review.
 		setActive((current) => nextStepIndex(current, 4));
 	};
-
-	// const prevStep = () =>
-	// 	setActive((current) => (current > 0 ? current - 1 : current));
 
 	const handleTableSelection = (
 		event: React.ChangeEvent<HTMLSelectElement>,

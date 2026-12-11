@@ -30,18 +30,18 @@ Retro personality in headlines, colors and imagery. Form labels, key buttons
       Checkerboard "tablecloth" strip underneath.
 - [ ] **Navigation:** on phones, a bar fixed to the bottom with Home, Order and
       My orders. On tablet and wider, the links stay in the top bar.
-- [ ] **Home:** one muted, looping video filling the screen under a darkening
+- [x] **Home:** one muted, looping video filling the screen under a darkening
       layer. Headline "Hot slices, made fresh" and a "Start your order" button,
       which opens the login dialog if needed and then goes to the new order page.
       Show a still image to people who prefer reduced motion.
-- [ ] **New order:** pizzas as large photo cards, two across on phones. Crust,
+- [x] **New order:** pizzas as large photo cards, two across on phones. Crust,
       size and table as big tappable tiles. The selected choice is outlined and
       checked. The four steps and Next buttons stay.
 - [x] **Order list:** each order is a card styled like a diner ticket, in a grid
       of one, two or three across.
 - [x] **Confirmation:** after ordering, the list shows an "Order up!" banner and
       highlights the new order. This is assignment item 4.
-- [ ] **Favicon:** a simple pizza slice.
+- [x] **Favicon:** a simple pizza slice.
 
 ## Snippet: checkerboard strip
 

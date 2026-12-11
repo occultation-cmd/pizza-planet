@@ -1,5 +1,5 @@
 import Fuse from "fuse.js";
-import type { Order } from "./api/orders";
+import type { Order } from "../api/orders";
 import { crustName, pizzaName, sizeName } from "./menu";
 
 // Search the words shown on the cards, not the API's codes.

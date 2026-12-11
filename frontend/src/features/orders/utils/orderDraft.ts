@@ -1,5 +1,5 @@
-import type { NewOrder } from "./api/orders";
-import type { PizzaCrust, PizzaSize, PizzaToppings } from "./types";
+import type { NewOrder } from "../api/orders";
+import type { PizzaCrust, PizzaSize, PizzaToppings } from "../types";
 
 /** An order while it is being put together */
 export type OrderDraft = {

@@ -20,6 +20,7 @@ export default function PizzaCard({ pizza, onClick }: PizzaButtonProps) {
 			onClick={() => onClick(pizza.value)}
 			style={{
 				cursor: "pointer",
+				position: "relative",
 			}}
 		>
 			<Card.Section>
@@ -62,6 +63,7 @@ export default function PizzaCard({ pizza, onClick }: PizzaButtonProps) {
 						aria-label={`About ${pizza.name}`}
 						// Reading about a pizza shouldn't select it
 						onClick={(event) => event.stopPropagation()}
+						style={{ position: "absolute", bottom: "10px", right: "14px" }}
 					>
 						<InfoIcon size={22} />
 					</ActionIcon>

@@ -1,5 +1,5 @@
 // Test data only.
-import type { Order } from "./api/orders";
+import type { Order } from "../api/orders";
 
 export const makeOrder = (fields: Partial<Order> = {}): Order => ({
 	Order_ID: 1,

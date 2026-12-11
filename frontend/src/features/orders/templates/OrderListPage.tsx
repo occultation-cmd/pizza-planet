@@ -14,21 +14,29 @@ import {
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { useState } from "react";
-import toast from "react-hot-toast";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toErrorMessage } from "../../../utils/errorMessage";
 import { deleteOrder, type Order } from "../api/orders";
 import OrderCard from "../components/OrderCard";
 import useFetchOrders from "../hooks/useFetchOrders";
-import { pizzaName } from "../menu";
-import { searchOrders } from "../search";
-import { newestFirst } from "../sortOrders";
+import { pizzaName } from "../utils/menu";
+import { searchOrders } from "../utils/search";
+import { newestFirst } from "../utils/sortOrders";
 
 function OrderListPage() {
 	const { orders, loading, errorMessage, refetch } = useFetchOrders();
 	const [deletingId, setDeletingId] = useState<number>();
 	const [deleteError, setDeleteError] = useState("");
+	const [cancelledMessage, setCancelledMessage] = useState("");
+
+	// Mantine alerts stay until closed, so clear this one after a few seconds.
+	useEffect(() => {
+		if (!cancelledMessage) return;
+
+		const timer = setTimeout(() => setCancelledMessage(""), 5000);
+		return () => clearTimeout(timer);
+	}, [cancelledMessage]);
 	// Kept after the dialog closes, so its text doesn't vanish as it fades out.
 	const [selectedOrder, setSelectedOrder] = useState<Order>();
 	const [confirmOpened, { open: openConfirm, close: closeConfirm }] =
@@ -65,10 +73,11 @@ function OrderListPage() {
 	const cancelOrder = async (orderId: number) => {
 		setDeletingId(orderId);
 		setDeleteError("");
+		setCancelledMessage("");
 
 		try {
 			await deleteOrder(orderId);
-			toast.success("Order cancelled!");
+			setCancelledMessage(`Order #${orderId} has been cancelled.`);
 		} catch (error: unknown) {
 			setDeleteError(toErrorMessage(error));
 		} finally {
@@ -155,6 +164,18 @@ function OrderListPage() {
 			{deleteError && (
 				<Alert color="red" mb="md">
 					{deleteError}
+				</Alert>
+			)}
+
+			{cancelledMessage && (
+				<Alert
+					color="basil"
+					mb="md"
+					withCloseButton
+					closeButtonLabel="Dismiss"
+					onClose={() => setCancelledMessage("")}
+				>
+					{cancelledMessage}
 				</Alert>
 			)}
 

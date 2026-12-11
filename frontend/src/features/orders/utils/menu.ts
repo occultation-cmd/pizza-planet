@@ -1,4 +1,4 @@
-import { CRUSTS, PIZZAS, SIZES } from "./data";
+import { CRUSTS, PIZZAS, SIZES } from "../data";
 
 // The API stores codes such as "XL". These give the words to show for them.
 // A code that isn't on the menu (an older order, say) is shown as it is, and

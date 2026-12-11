@@ -1,8 +1,8 @@
 import { Box, Button, Overlay, Paper, Stack, Text, Title } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
+import { Link } from "react-router";
 
-const VideoHero = () => {
-	// Read on the first render, so the video never starts for these users.
+export default function HomePage() {
 	const reducedMotion = useReducedMotion(false, {
 		getInitialValueInEffect: false,
 	});
@@ -42,22 +42,27 @@ const VideoHero = () => {
 			<Overlay color="#2b1d16" backgroundOpacity={0.55} zIndex={1} />
 
 			<Stack align="center" gap="xl" pos="relative" style={{ zIndex: 2 }}>
-				<Title c="#fbf3e4" fz={{ base: 44, sm: 68 }} lh={1.15} maw={640} style={{ textWrap: "balance" }}>
+				<Title
+					c="#fbf3e4"
+					fz={{ base: 44, sm: 68 }}
+					lh={1.15}
+					maw={640}
+					style={{ textWrap: "balance" }}
+				>
 					Hot slices, made fresh
 				</Title>
-				<Text c="#fbf3e4" fz={{ base: "lg", sm: "xl" }} maw={460} style={{ textWrap: "balance" }}>
+				<Text
+					c="#fbf3e4"
+					fz={{ base: "lg", sm: "xl" }}
+					maw={460}
+					style={{ textWrap: "balance" }}
+				>
 					Pick your pizza, crust and size, and we'll bring it to your table.
 				</Text>
-				<Button radius="xl" size="xl" component="a" href="/orders/new">
+				<Button radius="xl" size="xl" component={Link} to="/orders/new">
 					Start your order
 				</Button>
 			</Stack>
 		</Paper>
 	);
-};
-
-function HomePage() {
-	return <VideoHero />;
 }
-
-export default HomePage;

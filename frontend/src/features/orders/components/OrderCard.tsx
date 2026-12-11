@@ -1,15 +1,15 @@
 import { Badge, Box, Button, Card, Group, Text } from "@mantine/core";
 import { TrashIcon } from "@phosphor-icons/react";
 import type { Order } from "../api/orders";
-import { formatTimestamp } from "../format";
-import { crustName, findPizza, sizeName } from "../menu";
+import { formatTimestamp } from "../utils/format";
+import { crustName, findPizza, sizeName } from "../utils/menu";
 import PizzaPicture from "./PizzaPicture";
 
 interface OrderCardProps {
 	order: Order;
 	cancelOrder: (order: Order) => void;
-		deleting: boolean;	
-	disabled: boolean;	
+	deleting: boolean;
+	disabled: boolean;
 	isNew: boolean;
 }
 
