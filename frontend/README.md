@@ -13,7 +13,7 @@ See instructions on the projects main README if you want to see the whole thing 
 Likewise, running the tests can be done by running `npm run test`
 
 ## Technologies Used
-- `react`: its 
+- `react`: its a library I can move fast with
 - `mantine` for UI components:  I used [mantine](https://mantine.dev/) for the base components.  I've used it for some side projects and appreciate how easy it is to theme.
 - `react-router` for routing: easy drop in [routing](https://reactrouter.com/)
 - `fuse.js` for fuzzy search: [fuse.js](https://www.fusejs.io/) is probably a bit much for a toy app like this but it does make fuzzy search very easy.
@@ -25,6 +25,38 @@ Likewise, running the tests can be done by running `npm run test`
 ## Codebase Organization
 
 I like dividing up front end codebases with a `features` folder.  Each feature folder has its own templates, components, utils, and API functions.  Helper functions or components used across the codebase would stay in a `components` folder or `utils` folder under the `src` folder.
+
+```mermaid
+flowchart TD
+    src["src/"]
+
+    src --> shared["Shared across features"]
+    src --> features["features/"]
+
+    shared --> components["components/<br/>AppLayout, NotFoundPage"]
+    shared --> utils["utils/<br/>fetchRequest, errorMessage"]
+
+    features --> auth["auth/"]
+    features --> home["home/"]
+    features --> orders["orders/"]
+
+    orders --> templates["templates/<br/>whole pages (routes)"]
+    orders --> ocomponents["components/<br/>pieces of a page"]
+    orders --> hooks["hooks/<br/>stateful logic"]
+    orders --> outils["utils/<br/>pure functions, with tests"]
+    orders --> api["api/<br/>calls to the Flask API"]
+
+    templates -. uses .-> ocomponents
+    templates -. uses .-> hooks
+    ocomponents -. uses .-> outils
+    hooks -. calls .-> api
+    orders -. also uses .-> shared
+
+    classDef feature fill:#fbf3e4,stroke:#2b1d16,stroke-width:2px;
+    classDef shared fill:#e8d5b7,stroke:#2b1d16,stroke-width:2px;
+    class auth,home,orders feature;
+    class shared,components,utils shared;
+```
 
 ## Trade Offs
 
