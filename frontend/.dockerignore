@@ -3,3 +3,5 @@ dist
 *.local
 Dockerfile
 .dockerignore
+images-original
+video-original

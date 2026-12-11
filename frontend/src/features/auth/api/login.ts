@@ -21,7 +21,5 @@ export const login = async (credentials: Credentials): Promise<void> => {
 		throw new Error(body?.msg ?? `Login failed (${response.status})`);
 	}
 
-	console.log('saved token', body.access_token)
-
 	saveToken(body.access_token);
 };

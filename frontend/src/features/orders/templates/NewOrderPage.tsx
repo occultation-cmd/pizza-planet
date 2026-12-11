@@ -3,11 +3,10 @@ import {
 	Button,
 	Container,
 	DataList,
+	Grid,
 	Group,
 	NativeSelect,
 	SegmentedControl,
-	Stack,
-	Stepper,
 	Text,
 	Title,
 } from "@mantine/core";
@@ -17,29 +16,14 @@ import { useNavigate } from "react-router";
 import { ApiError } from "../../../utils/fetchRequest";
 import LoginModal from "../../auth/components/LoginModal";
 import { createOrder } from "../api/orders";
-import PizzaButton from "../components/PizzaButton";
-import type {
-	PizzaCrust,
-	PizzaSize,
-	PizzaStyle,
-	PizzaToppings,
-} from "../types";
-
-const TABLES = ["1", "2", "3", "4", "5"];
-
-const PIZZAS: PizzaStyle[] = [
-	{ name: "Cheese", image: "/pizza_default.jpg", value: "CHEESE" },
-	{ name: "Beef - Normal", image: "/pizza_default.jpg", value: "BEEF-NORMAL" },
-	{
-		name: "Chicken Fajita",
-		image: "/pizza_default.jpg",
-		value: "CHICKEN-FAJITA",
-	},
-	{ name: "Pepperoni", image: "/pizza_default.jpg", value: "PEPPERONI" },
-];
+import DesktopOrderStepper from "../components/DesktopOrderStepper";
+import MobileOrderAccordion from "../components/MobileOrderAccordion";
+import PizzaCard from "../components/PizzaCard";
+import { CRUSTS, PIZZAS, SIZES, TABLES } from "../data";
+import type { OrderStep, PizzaCrust, PizzaSize, PizzaToppings } from "../types";
 
 function NewOrderPage() {
-	const [table, setTable] = useState<number>(1);
+	const [table, setTable] = useState<number>();
 	const [toppings, setToppings] = useState<PizzaToppings>();
 	const [size, setSize] = useState<PizzaSize>();
 	const [crust, setCrust] = useState<PizzaCrust>();
@@ -51,7 +35,10 @@ function NewOrderPage() {
 		useDisclosure(false);
 	const navigate = useNavigate();
 
-	const isMobile = useMediaQuery("(max-width: 47.99em)");
+	// Read on the first render, so phones never flash the desktop layout.
+	const isMobile = useMediaQuery("(max-width: 47.99em)", false, {
+		getInitialValueInEffect: false,
+	});
 
 	const nextStep = () => {
 		setErrorMessage("");
@@ -83,6 +70,15 @@ function NewOrderPage() {
 		nextStep();
 	};
 
+	const resetOrder = () => {
+		setTable(undefined);
+		setToppings(undefined);
+		setCrust(undefined);
+		setSize(undefined);
+		setErrorMessage("");
+		setActive(0);
+	};
+
 	const handleOrder = async () => {
 		if (!table || !toppings || !crust || !size) {
 			const missing = [
@@ -99,13 +95,14 @@ function NewOrderPage() {
 		setSubmitting(true);
 
 		try {
-			await createOrder({
+			const placed = await createOrder({
 				Table_No: table,
 				Flavor: toppings,
 				Crust: crust,
 				Size: size,
 			});
-			navigate("/orders");
+			// The order list announces the order with this number.
+			navigate("/orders", { state: { newOrderId: placed.Order_ID } });
 		} catch (error: unknown) {
 			if (error instanceof ApiError && error.status === 401) {
 				// Logging in from a dialog keeps the selections on this page.
@@ -129,122 +126,158 @@ function NewOrderPage() {
 		</Group>
 	);
 
-	return (
-		<Container size="lg">
-			<Title order={1}>New Order</Title>
+	const pizzaName = PIZZAS.find((pizza) => pizza.value === toppings)?.name;
+	const crustName = CRUSTS.find((option) => option.value === crust)?.label;
+	const sizeName = SIZES.find((option) => option.value === size)?.label;
 
-			<Stepper
-				active={active}
-				onStepClick={setActive}
-				orientation={isMobile ? "vertical" : "horizontal"}
-			>
-				<Stepper.Step
-					label="Select your table"
-					description={table && `Table ${table}`}
-				>
+	const steps: OrderStep[] = [
+		{
+			label: "Select your table",
+			description: table ? `Table ${table}` : undefined,
+			content: (
+				<>
 					<NativeSelect
-						label="Select your table"
+						label="Table number"
 						name="table"
-						data={TABLES}
-						value={String(table)}
+						data={[
+							{ label: "Choose a table", value: "", disabled: true },
+							...TABLES,
+						]}
+						value={table ? String(table) : ""}
 						onChange={handleTableSelection}
 					/>
-					{renderNext()}
-				</Stepper.Step>
-				<Stepper.Step label="Pick your pizza" description={toppings}>
-					Step 2 content: Pick your pizza
-					<Stack align="stretch" justify="center" gap="md">
+					{renderNext(!table)}
+				</>
+			),
+		},
+		{
+			label: "Pick your pizza",
+			description: pizzaName,
+			content: (
+				<>
+					<Grid>
 						{PIZZAS.map((pizza) => (
-							<PizzaButton
-								pizza={pizza}
-								key={pizza.value}
-								onClick={handlePizzaSelection}
-							/>
+							<Grid.Col span={{ base: 6, lg: 4 }} key={pizza.value}>
+								<PizzaCard pizza={pizza} onClick={handlePizzaSelection} />
+							</Grid.Col>
 						))}
-					</Stack>
+					</Grid>
 					{renderNext(!toppings)}
-				</Stepper.Step>
-				<Stepper.Step
-					label="Select your crust"
-					description={crust && `${crust} Crust`}
-				>
+				</>
+			),
+		},
+		{
+			label: "Select your crust",
+			description: crustName && `${crustName} crust`,
+			content: (
+				<>
 					<div>
-						<Text size="md">
-							<label htmlFor="pizza-crust">Crust</label>
-						</Text>
+						{!isMobile && (
+							<Text size="xl" fw="bold" mb="md" ml="md">
+								<label htmlFor="pizza-crust">Crust</label>
+							</Text>
+						)}
+
 						<SegmentedControl<PizzaCrust>
 							// "" selects nothing. With undefined, Mantine selects the first option.
 							value={crust ?? ("" as PizzaCrust)}
 							id="pizza-crust"
 							onChange={handleCrustSelection}
 							size="lg"
-							data={[
-								{ label: "Normal", value: "NORMAL" },
-								{ label: "Thin", value: "THIN" },
-								{ label: "Stuffed", value: "STUFFED" },
-								{ label: "Grandma", value: "GRANDMA" },
-							]}
+							data={CRUSTS}
+							orientation={isMobile ? "vertical" : "horizontal"}
+							fullWidth={isMobile}
 						/>
 					</div>
 					{renderNext(!crust)}
-				</Stepper.Step>
-				<Stepper.Step label="Choose your size" description={size}>
+				</>
+			),
+		},
+		{
+			label: "Choose your size",
+			description: sizeName,
+			content: (
+				<>
 					<div>
-						<Text size="md">
-							<label htmlFor="pizza-size">Size</label>
-						</Text>
+						{!isMobile && (
+							<Text size="xl" fw="bold" mb="md" ml="md">
+								<label htmlFor="pizza-size">Size</label>
+							</Text>
+						)}
 						<SegmentedControl<PizzaSize>
 							value={size ?? ("" as PizzaSize)}
 							id="pizza-size"
 							onChange={handleSizeSelection}
 							size="lg"
-							data={[
-								{ label: "Small", value: "S" },
-								{ label: "Medium", value: "M" },
-								{ label: "Large", value: "L" },
-								{ label: "Extra Large", value: "XL" },
-							]}
+							data={SIZES}
+							orientation={isMobile ? "vertical" : "horizontal"}
+							fullWidth={isMobile}
 						/>
 					</div>
 					{renderNext(!size)}
-				</Stepper.Step>
-				<Stepper.Completed>
-					<Text>
-						Your Pizza:
-						<DataList>
-							<DataList.Item>
-								<DataList.ItemLabel>Table</DataList.ItemLabel>
-								<DataList.ItemValue>{table}</DataList.ItemValue>
-							</DataList.Item>
-							<DataList.Item>
-								<DataList.ItemLabel>Pizza</DataList.ItemLabel>
-								<DataList.ItemValue>{toppings}</DataList.ItemValue>
-							</DataList.Item>
-							<DataList.Item>
-								<DataList.ItemLabel>Crust</DataList.ItemLabel>
-								<DataList.ItemValue>{crust}</DataList.ItemValue>
-							</DataList.Item>
-							<DataList.Item>
-								<DataList.ItemLabel>Size</DataList.ItemLabel>
-								<DataList.ItemValue>{size}</DataList.ItemValue>
-							</DataList.Item>
-						</DataList>
-					</Text>
+				</>
+			),
+		},
+	];
 
-					{errorMessage && (
-						<Alert color="red" mb="md">
-							{errorMessage}
-						</Alert>
-					)}
+	const review = (
+		<>
+			<Text fw="bold" size="xl">
+				Your Pizza:
+			</Text>
+			<DataList mb="md">
+				<DataList.Item>
+					<DataList.ItemLabel>Table</DataList.ItemLabel>
+					<DataList.ItemValue fw="bold">{table}</DataList.ItemValue>
+				</DataList.Item>
+				<DataList.Item>
+					<DataList.ItemLabel>Pizza</DataList.ItemLabel>
+					<DataList.ItemValue fw="bold">{pizzaName}</DataList.ItemValue>
+				</DataList.Item>
+				<DataList.Item>
+					<DataList.ItemLabel>Crust</DataList.ItemLabel>
+					<DataList.ItemValue fw="bold">{crustName}</DataList.ItemValue>
+				</DataList.Item>
+				<DataList.Item>
+					<DataList.ItemLabel>Size</DataList.ItemLabel>
+					<DataList.ItemValue fw="bold">{sizeName}</DataList.ItemValue>
+				</DataList.Item>
+			</DataList>
 
-					<Group>
-						<Button onClick={handleOrder} loading={submitting}>
-							Order Now
-						</Button>
-						<Button variant="secondary">Cancel</Button>
-					</Group>
-				</Stepper.Completed>
-			</Stepper>
+			{errorMessage && (
+				<Alert color="red" mb="md">
+					{errorMessage}
+				</Alert>
+			)}
+
+			<Group>
+				<Button onClick={handleOrder} loading={submitting}>
+					Order Now
+				</Button>
+				<Button
+					variant="outline"
+					color="tomato"
+					onClick={resetOrder}
+					disabled={submitting}
+				>
+					Cancel
+				</Button>
+			</Group>
+		</>
+	);
+
+	const OrderLayout = isMobile ? MobileOrderAccordion : DesktopOrderStepper;
+
+	return (
+		<Container size="lg">
+			<Title order={1}>New Order</Title>
+
+			<OrderLayout
+				steps={steps}
+				review={review}
+				active={active}
+				onStepChange={setActive}
+			/>
 
 			<LoginModal opened={loginOpened} onClose={closeLogin} />
 		</Container>

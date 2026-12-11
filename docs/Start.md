@@ -16,6 +16,3 @@
 8. Search feature to allow the user to filter the returned orders.
 9. Containerize the application. (optional – extra points!)
 
-# Flourishes
-1. Can we register a new user?  Investigate the API
-2. 
