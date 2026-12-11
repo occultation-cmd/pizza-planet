@@ -3,6 +3,9 @@
 A pizza ordering front end (React + Vite) for a provided Flask API.
 The assignment is in [docs/Start.md](docs/Start.md).
 
+> [!NOTE]
+> A log of some of my thoughts on this project can be found in the frontend's [README](/frontend/README.md)
+
 ## Run with Docker
 
 ```bash
