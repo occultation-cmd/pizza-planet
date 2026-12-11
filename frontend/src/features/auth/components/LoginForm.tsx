@@ -8,7 +8,9 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useState } from "react";
+import { toErrorMessage } from "../../../utils/errorMessage";
 import { login } from "../api/login";
+import { hasCredentials } from "../validation";
 
 interface LoginFormProps {
 	onClose?: () => void;
@@ -26,10 +28,6 @@ const LoginForm = ({ onClose }: LoginFormProps) => {
 		}
 	};
 
-	const validateInputs = () => {
-		return username !== "" && password !== "";
-	};
-
 	const handleUsernameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		setUsername(event.currentTarget.value);
 		setErrorMessage("");
@@ -41,7 +39,7 @@ const LoginForm = ({ onClose }: LoginFormProps) => {
 	};
 
 	const onSubmit = async () => {
-		if (!validateInputs()) {
+		if (!hasCredentials(username, password)) {
 			setErrorMessage("Please fill the form");
 			return;
 		}
@@ -54,7 +52,7 @@ const LoginForm = ({ onClose }: LoginFormProps) => {
 			onClose?.();
 		} catch (error: unknown) {
 			console.log("error", error);
-			setErrorMessage(error instanceof Error ? error.message : "Unknown error");
+			setErrorMessage(toErrorMessage(error));
 		} finally {
 			setSubmitting(false);
 		}

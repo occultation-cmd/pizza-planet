@@ -15,13 +15,15 @@ import {
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router";
 import toast from "react-hot-toast";
+import { useLocation, useNavigate } from "react-router";
+import { toErrorMessage } from "../../../utils/errorMessage";
 import { deleteOrder, type Order } from "../api/orders";
 import OrderCard from "../components/OrderCard";
-import { PIZZAS } from "../data";
 import useFetchOrders from "../hooks/useFetchOrders";
+import { pizzaName } from "../menu";
 import { searchOrders } from "../search";
+import { newestFirst } from "../sortOrders";
 
 function OrderListPage() {
 	const { orders, loading, errorMessage, refetch } = useFetchOrders();
@@ -31,7 +33,6 @@ function OrderListPage() {
 	const [selectedOrder, setSelectedOrder] = useState<Order>();
 	const [confirmOpened, { open: openConfirm, close: closeConfirm }] =
 		useDisclosure(false);
-
 
 	// Set by NewOrderPage after placing an order
 	const location = useLocation();
@@ -43,19 +44,13 @@ function OrderListPage() {
 	const dismissBanner = () =>
 		navigate(location.pathname, { replace: true, state: null });
 
-	// So that a new order is right under the banner
-	const newestFirst = orders.toSorted((a, b) => b.Order_ID - a.Order_ID);
-
 	const [query, setQuery] = useState("");
-	const matchingOrders = searchOrders(newestFirst, query);
+	// Newest first, so that a new order is right under the banner
+	const matchingOrders = searchOrders(newestFirst(orders), query);
 	// On phones the search box gets its own row, below the title and button.
 	const isMobile = useMediaQuery("(max-width: 47.99em)", false, {
 		getInitialValueInEffect: false,
 	});
-
-	const pizzaName = (order?: Order) =>
-		PIZZAS.find((pizza) => pizza.value === order?.Flavor)?.name ??
-		order?.Flavor;
 
 	const askToCancel = (order: Order) => {
 		setSelectedOrder(order);
@@ -75,7 +70,7 @@ function OrderListPage() {
 			await deleteOrder(orderId);
 			toast.success("Order cancelled!");
 		} catch (error: unknown) {
-			setDeleteError(error instanceof Error ? error.message : "Unknown error");
+			setDeleteError(toErrorMessage(error));
 		} finally {
 			setDeletingId(undefined);
 			// Also after a failure: the order may already be gone.
@@ -111,13 +106,7 @@ function OrderListPage() {
 
 	return (
 		<Container size="lg">
-			<Flex
-				justify="space-between"
-				align="center"
-				wrap="wrap"
-				gap="sm"
-				mb="md"
-			>
+			<Flex justify="space-between" align="center" wrap="wrap" gap="sm" mb="md">
 				<Title order={1}>Order List</Title>
 				<TextInput
 					aria-label="Search orders"
@@ -158,7 +147,7 @@ function OrderListPage() {
 						},
 					}}
 				>
-					Order #{newOrder.Order_ID}, {pizzaName(newOrder)} for table{" "}
+					Order #{newOrder.Order_ID}, {pizzaName(newOrder.Flavor)} for table{" "}
 					{newOrder.Table_No}, is in.
 				</Alert>
 			)}
@@ -178,8 +167,8 @@ function OrderListPage() {
 				centered
 			>
 				<Text mb="lg">
-					Order {selectedOrder?.Order_ID}: {pizzaName(selectedOrder)} for table{" "}
-					{selectedOrder?.Table_No}. This can't be undone.
+					Order {selectedOrder?.Order_ID}: {pizzaName(selectedOrder?.Flavor)}{" "}
+					for table {selectedOrder?.Table_No}. This can't be undone.
 				</Text>
 				<Group justify="flex-end">
 					<Button variant="default" onClick={closeConfirm}>

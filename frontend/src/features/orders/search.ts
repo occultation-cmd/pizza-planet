@@ -1,15 +1,13 @@
 import Fuse from "fuse.js";
 import type { Order } from "./api/orders";
-import { CRUSTS, PIZZAS, SIZES } from "./data";
+import { crustName, pizzaName, sizeName } from "./menu";
 
 // Search the words shown on the cards, not the API's codes.
 const toSearchable = (order: Order) => ({
 	order,
-	pizza:
-		PIZZAS.find((pizza) => pizza.value === order.Flavor)?.name ?? order.Flavor,
-	crust:
-		CRUSTS.find((crust) => crust.value === order.Crust)?.label ?? order.Crust,
-	size: SIZES.find((size) => size.value === order.Size)?.label ?? order.Size,
+	pizza: pizzaName(order.Flavor),
+	crust: crustName(order.Crust),
+	size: sizeName(order.Size),
 });
 
 /**

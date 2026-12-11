@@ -13,6 +13,7 @@ import {
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toErrorMessage } from "../../../utils/errorMessage";
 import { ApiError } from "../../../utils/fetchRequest";
 import LoginModal from "../../auth/components/LoginModal";
 import { createOrder } from "../api/orders";
@@ -20,6 +21,8 @@ import DesktopOrderStepper from "../components/DesktopOrderStepper";
 import MobileOrderAccordion from "../components/MobileOrderAccordion";
 import PizzaCard from "../components/PizzaCard";
 import { CRUSTS, PIZZAS, SIZES, TABLES } from "../data";
+import { crustName, pizzaName, sizeName } from "../menu";
+import { missingSelections, nextStepIndex, toNewOrder } from "../orderDraft";
 import type { OrderStep, PizzaCrust, PizzaSize, PizzaToppings } from "../types";
 
 function NewOrderPage() {
@@ -42,7 +45,8 @@ function NewOrderPage() {
 
 	const nextStep = () => {
 		setErrorMessage("");
-		setActive((current) => (current < 4 ? current + 1 : current));
+		// Step 4 is the review.
+		setActive((current) => nextStepIndex(current, 4));
 	};
 
 	// const prevStep = () =>
@@ -80,13 +84,11 @@ function NewOrderPage() {
 	};
 
 	const handleOrder = async () => {
-		if (!table || !toppings || !crust || !size) {
-			const missing = [
-				!table && "table",
-				!toppings && "pizza",
-				!crust && "crust",
-				!size && "size",
-			].filter(Boolean);
+		const draft = { table, toppings, crust, size };
+		const order = toNewOrder(draft);
+
+		if (!order) {
+			const missing = missingSelections(draft);
 			setErrorMessage(`Still needed: ${missing.join(", ")}.`);
 			return;
 		}
@@ -95,12 +97,7 @@ function NewOrderPage() {
 		setSubmitting(true);
 
 		try {
-			const placed = await createOrder({
-				Table_No: table,
-				Flavor: toppings,
-				Crust: crust,
-				Size: size,
-			});
+			const placed = await createOrder(order);
 			// The order list announces the order with this number.
 			navigate("/orders", { state: { newOrderId: placed.Order_ID } });
 		} catch (error: unknown) {
@@ -109,9 +106,7 @@ function NewOrderPage() {
 				setErrorMessage("Please log in, then place your order again.");
 				openLogin();
 			} else {
-				setErrorMessage(
-					error instanceof Error ? error.message : "Unknown error",
-				);
+				setErrorMessage(toErrorMessage(error));
 			}
 		} finally {
 			setSubmitting(false);
@@ -126,9 +121,9 @@ function NewOrderPage() {
 		</Group>
 	);
 
-	const pizzaName = PIZZAS.find((pizza) => pizza.value === toppings)?.name;
-	const crustName = CRUSTS.find((option) => option.value === crust)?.label;
-	const sizeName = SIZES.find((option) => option.value === size)?.label;
+	const pickedPizza = pizzaName(toppings);
+	const pickedCrust = crustName(crust);
+	const pickedSize = sizeName(size);
 
 	const steps: OrderStep[] = [
 		{
@@ -152,7 +147,7 @@ function NewOrderPage() {
 		},
 		{
 			label: "Pick your pizza",
-			description: pizzaName,
+			description: pickedPizza,
 			content: (
 				<>
 					<Grid>
@@ -168,7 +163,7 @@ function NewOrderPage() {
 		},
 		{
 			label: "Select your crust",
-			description: crustName && `${crustName} crust`,
+			description: pickedCrust && `${pickedCrust} crust`,
 			content: (
 				<>
 					<div>
@@ -195,7 +190,7 @@ function NewOrderPage() {
 		},
 		{
 			label: "Choose your size",
-			description: sizeName,
+			description: pickedSize,
 			content: (
 				<>
 					<div>
@@ -232,15 +227,15 @@ function NewOrderPage() {
 				</DataList.Item>
 				<DataList.Item>
 					<DataList.ItemLabel>Pizza</DataList.ItemLabel>
-					<DataList.ItemValue fw="bold">{pizzaName}</DataList.ItemValue>
+					<DataList.ItemValue fw="bold">{pickedPizza}</DataList.ItemValue>
 				</DataList.Item>
 				<DataList.Item>
 					<DataList.ItemLabel>Crust</DataList.ItemLabel>
-					<DataList.ItemValue fw="bold">{crustName}</DataList.ItemValue>
+					<DataList.ItemValue fw="bold">{pickedCrust}</DataList.ItemValue>
 				</DataList.Item>
 				<DataList.Item>
 					<DataList.ItemLabel>Size</DataList.ItemLabel>
-					<DataList.ItemValue fw="bold">{sizeName}</DataList.ItemValue>
+					<DataList.ItemValue fw="bold">{pickedSize}</DataList.ItemValue>
 				</DataList.Item>
 			</DataList>
 

@@ -3,7 +3,7 @@
 const COOKIE_NAME = "access_token";
 
 // The expiry time inside the JWT, in seconds since 1970.
-const getExpiry = (token: string): number => {
+export const getExpiry = (token: string): number => {
 	const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
 	return JSON.parse(atob(payload)).exp;
 };
@@ -18,13 +18,15 @@ export const saveToken = (token: string) => {
 	writeCookie(token, new Date(getExpiry(token) * 1000));
 };
 
-export const getToken = (): string | null => {
-	const prefix = `${COOKIE_NAME}=`;
-	const cookie = document.cookie
-		.split("; ")
-		.find((entry) => entry.startsWith(prefix));
+// The value of one cookie from a string like "a=1; b=2".
+export const readCookie = (cookies: string, name: string): string | null => {
+	const prefix = `${name}=`;
+	const cookie = cookies.split("; ").find((entry) => entry.startsWith(prefix));
 	return cookie ? cookie.slice(prefix.length) : null;
 };
+
+export const getToken = (): string | null =>
+	readCookie(document.cookie, COOKIE_NAME);
 
 export const clearToken = () => {
 	writeCookie("", new Date(0));

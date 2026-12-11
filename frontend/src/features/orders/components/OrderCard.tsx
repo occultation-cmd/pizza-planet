@@ -1,8 +1,8 @@
 import { Badge, Box, Button, Card, Group, Text } from "@mantine/core";
 import { TrashIcon } from "@phosphor-icons/react";
 import type { Order } from "../api/orders";
-import { CRUSTS, PIZZAS, SIZES } from "../data";
 import { formatTimestamp } from "../format";
+import { crustName, findPizza, sizeName } from "../menu";
 import PizzaPicture from "./PizzaPicture";
 
 interface OrderCardProps {
@@ -21,12 +21,8 @@ export default function OrderCard({
 	disabled,
 	isNew,
 }: OrderCardProps) {
-	// Older orders may have values that aren't on the menu.
-	const pizza = PIZZAS.find((option) => option.value === order.Flavor);
-	const crust =
-		CRUSTS.find((option) => option.value === order.Crust)?.label ?? order.Crust;
-	const size =
-		SIZES.find((option) => option.value === order.Size)?.label ?? order.Size;
+	// Undefined for an older order with a flavor that isn't on the menu.
+	const pizza = findPizza(order.Flavor);
 
 	return (
 		<Card padding="md" h="100%" bg={isNew ? "mustard.3" : "#e8d5b7"}>
@@ -54,7 +50,7 @@ export default function OrderCard({
 				<div>
 					<Text fw={700}>{pizza?.name ?? order.Flavor}</Text>
 					<Text size="sm">
-						{size}, {crust} crust
+						{sizeName(order.Size)}, {crustName(order.Crust)} crust
 					</Text>
 					<Text size="sm" c="dimmed">
 						{formatTimestamp(order.Timestamp)}

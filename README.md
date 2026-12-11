@@ -42,6 +42,17 @@ Both Vite and nginx forward `/api` to the backend, so front end code uses
 relative URLs such as `/api/orders`. If you changed `BACKEND_PORT`, set it for
 `npm run dev` too.
 
+## Test
+
+Unit tests use [Vitest](https://vitest.dev/) and sit next to the code they test,
+in `*.test.ts` files. They cover the logic only, not the React components.  I prefer pure functions that hold the business logic over complicated RTL tests that require rendering the DOM.
+
+```bash
+cd frontend && npm test
+```
+
+Use `npm run test:watch` to rerun them as you edit.
+
 ## Layout
 
 - `frontend/`: the React app

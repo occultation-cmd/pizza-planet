@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toErrorMessage } from "../../../utils/errorMessage";
 import { getOrders, type Order } from "../api/orders";
 
 const useFetchOrders = () => {
@@ -22,9 +23,7 @@ const useFetchOrders = () => {
 				if (!ignore) setOrders(data);
 			} catch (error: unknown) {
 				if (!ignore) {
-					setErrorMessage(
-						error instanceof Error ? error.message : "Unknown error",
-					);
+					setErrorMessage(toErrorMessage(error));
 				}
 			} finally {
 				if (!ignore) setLoading(false);
