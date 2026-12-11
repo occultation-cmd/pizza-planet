@@ -62,6 +62,20 @@ describe("the stored token", () => {
 		expect(document.cookie).toContain("SameSite=Strict");
 	});
 
+	it("lasts as long as the server intended, whatever this clock says", () => {
+		vi.useFakeTimers();
+		// This computer thinks it is 1 hour after the server.
+		vi.setSystemTime(new Date("2030-01-01T01:00:00Z"));
+		const serverNow = Date.parse("2030-01-01T00:00:00Z");
+
+		// The server gave the token 15 minutes.
+		saveToken(makeToken({ exp: serverNow / 1000 + 900 }), serverNow);
+
+		// 15 minutes from now on this computer, not from the server's time.
+		expect(document.cookie).toContain("Expires=Tue, 01 Jan 2030 01:15:00 GMT");
+		vi.useRealTimers();
+	});
+
 	it("is sent as a bearer token", () => {
 		document.cookie = "access_token=abc";
 

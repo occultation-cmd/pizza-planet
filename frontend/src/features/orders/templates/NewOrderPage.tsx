@@ -56,8 +56,9 @@ function NewOrderPage() {
 	const handleTableSelection = (
 		event: React.ChangeEvent<HTMLSelectElement>,
 	) => {
+		// No auto-advance: arrowing through the options would skip ahead.
 		setTable(Number(event.currentTarget.value));
-		nextStep();
+		setErrorMessage("");
 	};
 
 	const handlePizzaSelection = (pizza: PizzaToppings) => {
@@ -170,14 +171,14 @@ function NewOrderPage() {
 					<div>
 						{!isMobile && (
 							<Text size="xl" fw="bold" mb="md" ml="md">
-								<label htmlFor="pizza-crust">Crust</label>
+								Crust
 							</Text>
 						)}
 
 						<SegmentedControl<PizzaCrust>
 							// "" selects nothing. With undefined, Mantine selects the first option.
 							value={crust ?? ("" as PizzaCrust)}
-							id="pizza-crust"
+							aria-label="Crust"
 							onChange={handleCrustSelection}
 							size="lg"
 							data={CRUSTS}
@@ -197,12 +198,12 @@ function NewOrderPage() {
 					<div>
 						{!isMobile && (
 							<Text size="xl" fw="bold" mb="md" ml="md">
-								<label htmlFor="pizza-size">Size</label>
+								Size
 							</Text>
 						)}
 						<SegmentedControl<PizzaSize>
 							value={size ?? ("" as PizzaSize)}
-							id="pizza-size"
+							aria-label="Size"
 							onChange={handleSizeSelection}
 							size="lg"
 							data={SIZES}
@@ -275,7 +276,11 @@ function NewOrderPage() {
 				onStepChange={setActive}
 			/>
 
-			<LoginModal opened={loginOpened} onClose={closeLogin} />
+			<LoginModal
+				opened={loginOpened}
+				onClose={closeLogin}
+				onSuccess={() => setErrorMessage("")}
+			/>
 		</Container>
 	);
 }

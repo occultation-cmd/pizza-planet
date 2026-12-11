@@ -13,9 +13,27 @@ const writeCookie = (value: string, expires: Date) => {
 	document.cookie = `${COOKIE_NAME}=${value}; Path=/; Expires=${expires.toUTCString()}; SameSite=Strict${secure}`;
 };
 
+// Lets the page react when the user logs in or out.
+const listeners = new Set<() => void>();
+
+export const subscribeToAuth = (listener: () => void) => {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+};
+
+export const notifyAuthChange = () => {
+	for (const listener of listeners) listener();
+};
+
 // The cookie expires with the token, so an expired token is never returned.
-export const saveToken = (token: string) => {
-	writeCookie(token, new Date(getExpiry(token) * 1000));
+// serverTime is the server's clock (in ms) when it issued the token. With it, the
+// cookie lasts as long as the server meant, even if this computer's clock is off.
+export const saveToken = (token: string, serverTime?: number) => {
+	const lifetime = getExpiry(token) * 1000 - (serverTime ?? Date.now());
+	writeCookie(token, new Date(Date.now() + lifetime));
+	notifyAuthChange();
 };
 
 // The value of one cookie from a string like "a=1; b=2".
@@ -30,6 +48,7 @@ export const getToken = (): string | null =>
 
 export const clearToken = () => {
 	writeCookie("", new Date(0));
+	notifyAuthChange();
 };
 
 // Spread into the headers of any request that needs a logged-in user.

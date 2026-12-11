@@ -1,14 +1,14 @@
-import { ActionIcon, Card, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Card, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { InfoIcon } from "@phosphor-icons/react";
 import type { PizzaStyle, PizzaToppings } from "../types";
 import PizzaPicture from "./PizzaPicture";
 
-interface PizzaButtonProps {
+interface PizzaCardProps {
 	pizza: PizzaStyle;
 	onClick: (pizza: PizzaToppings) => void;
 }
 
-export default function PizzaCard({ pizza, onClick }: PizzaButtonProps) {
+export default function PizzaCard({ pizza, onClick }: PizzaCardProps) {
 	return (
 		<Card
 			shadow="sm"
@@ -17,12 +17,18 @@ export default function PizzaCard({ pizza, onClick }: PizzaButtonProps) {
 			h="100%"
 			// Fills the card when a neighbor in the row has a longer name
 			bg="#e8d5b7"
-			onClick={() => onClick(pizza.value)}
 			style={{
 				cursor: "pointer",
 				position: "relative",
 			}}
 		>
+			{/* Covers the whole card, so the card works with a keyboard too */}
+			<UnstyledButton
+				className="mantine-focus-auto"
+				aria-label={`Choose ${pizza.name}`}
+				onClick={() => onClick(pizza.value)}
+				style={{ position: "absolute", inset: 0, zIndex: 1 }}
+			/>
 			<Card.Section>
 				<PizzaPicture
 					src={pizza.image}
@@ -61,9 +67,12 @@ export default function PizzaCard({ pizza, onClick }: PizzaButtonProps) {
 						mr={-12}
 						mb={-12}
 						aria-label={`About ${pizza.name}`}
-						// Reading about a pizza shouldn't select it
-						onClick={(event) => event.stopPropagation()}
-						style={{ position: "absolute", bottom: "10px", right: "14px" }}
+						style={{
+							position: "absolute",
+							bottom: "10px",
+							right: "14px",
+							zIndex: 2,
+						}}
 					>
 						<InfoIcon size={22} />
 					</ActionIcon>

@@ -21,5 +21,7 @@ export const login = async (credentials: Credentials): Promise<void> => {
 		throw new Error(body?.msg ?? `Login failed (${response.status})`);
 	}
 
-	saveToken(body.access_token);
+	// The Date header is the server's clock. It is missing if a proxy strips it.
+	const serverDate = Date.parse(response.headers.get("Date") ?? "");
+	saveToken(body.access_token, Number.isNaN(serverDate) ? undefined : serverDate);
 };

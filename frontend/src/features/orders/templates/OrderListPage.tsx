@@ -15,7 +15,7 @@ import {
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { toErrorMessage } from "../../../utils/errorMessage";
 import { deleteOrder, type Order } from "../api/orders";
 import OrderCard from "../components/OrderCard";
@@ -45,12 +45,20 @@ function OrderListPage() {
 	// Set by NewOrderPage after placing an order
 	const location = useLocation();
 	const navigate = useNavigate();
-	const newOrderId: number | undefined = location.state?.newOrderId;
+	// Copied into state and cleared from the history, so reloading the page
+	// doesn't announce the order again.
+	const [newOrderId, setNewOrderId] = useState<number | undefined>(
+		location.state?.newOrderId,
+	);
+	useEffect(() => {
+		if (location.state?.newOrderId !== undefined) {
+			navigate(location.pathname, { replace: true, state: null });
+		}
+	}, [location.state, location.pathname, navigate]);
 	// Undefined while loading, and once the order has been cancelled
 	const newOrder = orders.find((order) => order.Order_ID === newOrderId);
 
-	const dismissBanner = () =>
-		navigate(location.pathname, { replace: true, state: null });
+	const dismissBanner = () => setNewOrderId(undefined);
 
 	const [query, setQuery] = useState("");
 	// Newest first, so that a new order is right under the banner
@@ -134,7 +142,7 @@ function OrderListPage() {
 					w={isMobile ? "100%" : 240}
 					style={{ order: isMobile ? 1 : 0 }}
 				/>
-				<Button component="a" href="/orders/new">
+				<Button component={Link} to="/orders/new">
 					New Order
 				</Button>
 			</Flex>

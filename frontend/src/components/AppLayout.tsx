@@ -1,8 +1,9 @@
 import { Affix, Anchor, Box, Button, Container, Group } from "@mantine/core";
 import { useDisclosure, useWindowScroll } from "@mantine/hooks";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { clearToken, isLoggedIn } from "../features/auth/api/token";
+import { clearToken } from "../features/auth/api/token";
 import LoginModal from "../features/auth/components/LoginModal";
+import useIsLoggedIn from "../features/auth/hooks/useIsLoggedIn";
 
 function Wordmark() {
 	return (
@@ -29,7 +30,7 @@ function StickyWordmark() {
 	return (
 		<Affix position={{ top: 0, left: 0, right: 0 }}>
 			<Box
-				bg="var(--mantine-color-body)"				
+				bg="var(--mantine-color-body)"
 			>
 				<Container py="xs">
 					<Wordmark />
@@ -50,7 +51,7 @@ function AppLayout() {
 	const [loginOpened, { open, close }] = useDisclosure(false);
 	const { pathname } = useLocation();
 
-	const loggedIn = isLoggedIn();
+	const loggedIn = useIsLoggedIn();
 
 	const navigate = useNavigate();
 

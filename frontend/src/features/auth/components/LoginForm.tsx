@@ -24,12 +24,6 @@ const LoginForm = ({ onSuccess, onCancel }: LoginFormProps) => {
 	const [submitting, setSubmitting] = useState<boolean>(false);
 	const [errorMessage, setErrorMessage] = useState<string>("");
 
-	const onPasswordKeyDown = (event: React.KeyboardEvent) => {
-		if (event.key === "Enter") {
-			onSubmit();
-		}
-	};
-
 	const handleUsernameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		setUsername(event.currentTarget.value);
 		setErrorMessage("");
@@ -40,7 +34,8 @@ const LoginForm = ({ onSuccess, onCancel }: LoginFormProps) => {
 		setErrorMessage("");
 	};
 
-	const onSubmit = async () => {
+	const onSubmit = async (event: React.FormEvent) => {
+		event.preventDefault();
 		if (!hasCredentials(username, password)) {
 			setErrorMessage("Please fill the form");
 			return;
@@ -53,7 +48,6 @@ const LoginForm = ({ onSuccess, onCancel }: LoginFormProps) => {
 			await login({ username, password });
 			onSuccess?.();
 		} catch (error: unknown) {
-			console.log("error", error);
 			setErrorMessage(toErrorMessage(error));
 		} finally {
 			setSubmitting(false);
@@ -61,13 +55,15 @@ const LoginForm = ({ onSuccess, onCancel }: LoginFormProps) => {
 	};
 
 	return (
-		<Flex direction="column" gap="md" pos="relative">
+		<Flex component="form" onSubmit={onSubmit} direction="column" gap="md" pos="relative">
 			<LoadingOverlay visible={submitting} />
 
 			{errorMessage && <Alert color="red">{errorMessage}</Alert>}
 
 			<TextInput
 				label="Username"
+				name="username"
+				autoComplete="username"
 				value={username}
 				onChange={handleUsernameChange}
 				disabled={submitting}
@@ -75,21 +71,26 @@ const LoginForm = ({ onSuccess, onCancel }: LoginFormProps) => {
 			/>
 			<PasswordInput
 				label="Password"
+				name="password"
+				autoComplete="current-password"
 				value={password}
 				onChange={handlePasswordChange}
-				onKeyDown={onPasswordKeyDown}
 				disabled={submitting}
 				error={!!errorMessage}
 			/>
 
-
-			<Group justify="flex-end" >
-				<Button onClick={onSubmit} disabled={submitting}>
+			<Group justify="flex-end">
+				<Button type="submit" disabled={submitting}>
 					Login
 				</Button>
 				{/* In a dialog, Cancel just closes it; on the login page it goes home. */}
 				{onCancel ? (
-					<Button variant="light" onClick={onCancel} disabled={submitting}>
+					<Button
+						type="button"
+						variant="light"
+						onClick={onCancel}
+						disabled={submitting}
+					>
 						Cancel
 					</Button>
 				) : (
